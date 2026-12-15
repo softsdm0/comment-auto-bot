@@ -1,13 +1,5 @@
 name: Issue Auto Comment
 
-# ACTIVATION REQUIRED
-# GitHub rejected commits to .github/workflows/ because the token used to build
-# this repository lacks the `workflow` OAuth scope. To turn the bot on, move
-# this file to .github/workflows/issue-auto-comment.yml with a token/UI that has
-# the `workflow` scope:
-#     git mv issue-auto-comment.workflow.yml .github/workflows/issue-auto-comment.yml
-#     git commit -m "Activate issue auto comment bot" && git push
-
 on:
   issues:
     types: [opened, reopened, labeled, edited]
