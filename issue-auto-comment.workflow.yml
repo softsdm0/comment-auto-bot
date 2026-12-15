@@ -1,0 +1,44 @@
+name: Issue Auto Comment
+# NOTE: Move this file to .github/workflows/issue-auto-comment.yml to activate.
+# It could not be committed there directly because the GitHub token used to
+# create this repo lacks the `workflow` OAuth scope.
+
+on:
+  issues:
+    types: [opened, reopened, labeled]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  auto-comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on issue based on its labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = (context.payload.issue.labels || []).map((l) =>
+              ((typeof l === 'string' ? l : l.name) || '').toLowerCase()
+            );
+
+            let message = 'Thank you for your contribution!';
+            if (labels.includes('bug')) {
+              message = 'Thank you. We will fix it';
+            } else if (labels.includes('feature')) {
+              message = 'Thank you, we will consider to include this feature.';
+            }
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+
+            core.info(`Issue #${issue_number} labels: [${labels.join(', ')}]`);
+            core.info(`Posting comment: ${message}`);
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body: message
+            });
